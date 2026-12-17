@@ -220,7 +220,11 @@ static void __init ksu_register_sys_enter(void)
 
     init_tp_probes();
     ksu_mark_running_process();
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
     ret = register_trace_prio_sys_enter(ksu_sys_enter_handler, NULL, INT_MIN);
+#else
+    ret = register_trace_sys_enter(ksu_sys_enter_handler, NULL);
+#endif
     if (ret) {
         pr_err("hook_manager: failed to register sys_enter tracepoint: %d\n", ret);
         remove_tp_probes();
